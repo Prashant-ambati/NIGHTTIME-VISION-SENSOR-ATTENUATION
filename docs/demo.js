@@ -105,10 +105,11 @@ slider('range', 'Path length · m', 80, 0, 500, 5)
 slider('k', 'Extinction · per km', 8, 0, 40)
 slider('light', 'Signal · electrons', 80, 1, 400)
 slider('read', 'Read noise · electrons', 4, 0, 30)
+slider('frames', 'Independent frames averaged', 1, 1, 32)
 function render() {
   const t = Math.exp((-num('range') * num('k')) / 1000),
     signal = num('light') * t,
-    noise = Math.sqrt(signal + 10 + num('read') ** 2)
+    noise = Math.sqrt((signal + 10 + num('read') ** 2) / num('frames'))
   out.innerHTML =
     hero('Signal-to-noise ratio', (signal / noise).toFixed(2)) +
     '<canvas width="400" height="180"></canvas><small>Ideal target / noisy observation</small>' +
@@ -129,10 +130,20 @@ function render() {
             : a +
               Math.sqrt(-2 * Math.log(1 - rand())) *
                 Math.cos(6.283 * rand()) *
-                Math.sqrt(a + num('read') ** 2)
+                Math.sqrt((a + num('read') ** 2) / num('frames'))
       ctx.fillStyle = 'rgb(' + [0.44 * b, b, 0.72 * b].join() + ')'
       ctx.fillRect(x, y, 2, 2)
     }
+  button(
+    'Save sensor image',
+    () => {
+      const a = document.createElement('a')
+      a.href = out.querySelector('canvas').toDataURL()
+      a.download = 'observation.png'
+      a.click()
+    },
+    out,
+  )
 }
 
 render()
